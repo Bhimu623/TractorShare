@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+
+# Database & local secrets
+*.db
+*.sqlite3
+.env
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Owner-uploaded equipment photos (runtime files)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

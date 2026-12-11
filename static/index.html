@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Equipment Rental | Cross-Village Machinery Sharing</title>
+  <meta name="description" content="A mobile-first agricultural equipment rental coordination platform connecting farmers across neighboring villages.">
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚜</text></svg>">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-container">
+      <a class="brand" onclick="app.navigate('home')">
+        <span class="brand-icon">🌾</span>
+        <div>
+          <span class="brand-title" data-i18n="appName">Farmer Equipment Rental</span>
+          <span class="brand-subtitle" data-i18n="tagline">Cross-Village Machinery Sharing</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="desktop-nav">
+        <a href="#home" onclick="app.navigate('home')" id="nav-home" data-i18n="heroFindBtn">Home</a>
+        <a href="#find" onclick="app.navigate('find')" id="nav-find" data-i18n="findEquipNav">Find Equipment</a>
+        <a href="#list" onclick="app.navigate('list')" id="nav-list" data-i18n="listEquipNav">List Equipment</a>
+        <a href="#dashboard" onclick="app.navigate('dashboard')" id="nav-dash" class="auth-only" style="display:none;" data-i18n="dashboardNav">Dashboard</a>
+      </nav>
+
+      <!-- Topbar Actions: Language Toggle & User Auth -->
+      <div class="topbar-actions">
+        <button class="lang-toggle-btn" id="langToggleBtn" onclick="i18n.toggleLanguage()" title="Switch Language">
+          ಕನ್ನಡ
+        </button>
+
+        <div id="authActions" class="auth-nav">
+          <!-- Populated dynamically by app.js -->
+          <button class="btn btn-secondary btn-sm" onclick="app.openAuthModal('login')" data-i18n="loginBtn">Sign In</button>
+          <button class="btn btn-primary btn-sm" onclick="app.openAuthModal('register')" data-i18n="registerBtn">Register</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="main-content">
+
+    <!-- VIEW: HOME PAGE -->
+    <section id="view-home" class="view active">
+      <!-- Hero Banner -->
+      <div class="hero">
+        <span class="hero-badge" data-i18n="heroBadge">Cross-Village Community Sharing</span>
+        <h1 class="hero-title" data-i18n="heroTitle">Find & Rent Farm Machinery Across Neighboring Villages</h1>
+        <p class="hero-desc" data-i18n="heroDesc">
+          Connecting farmers who need tractors, harvesters, rotavators, and sprayers with machine owners in nearby villages. One account lets you rent what you need and list what you own.
+        </p>
+        <div class="hero-ctas">
+          <button class="btn btn-accent" onclick="app.navigate('find')" data-i18n="heroFindBtn">
+            🔍 Find Equipment Now
+          </button>
+          <button class="btn btn-outline-white" onclick="app.navigate('list')" data-i18n="heroListBtn">
+            🚜 List Your Machine
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Search Bar -->
+      <div class="search-box-card">
+        <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.75rem;" data-i18n="searchTitle">Quick Machine Search</h2>
+        <div class="search-filters-grid">
+          <input type="text" id="homeSearchInput" class="form-control" placeholder="Search by model or keywords (e.g. Mahindra, Rotavator)..." data-i18n="searchPlaceholder">
+          <select id="homeCategorySelect" class="form-control">
+            <option value="all" data-i18n="categoryAll">All Machinery Categories</option>
+            <option value="Tractor">Tractors</option>
+            <option value="Rotavator">Rotavators</option>
+            <option value="Harvester">Harvesters</option>
+            <option value="Power Weeder">Power Weeders / Tillers</option>
+            <option value="Sprayer">Sprayers</option>
+            <option value="Seed Drill">Seed Drills</option>
+            <option value="Thresher">Threshers</option>
+          </select>
+          <input type="text" id="homeVillageInput" class="form-control" placeholder="Village name..." data-i18n="villageFilter">
+          <button class="btn btn-primary" onclick="app.handleHomeSearch()" data-i18n="filterBtn">
+            Search
+          </button>
+        </div>
+      </div>
+
+      <!-- How It Works Section -->
+      <div class="how-it-works">
+        <h2 class="section-title" data-i18n="howItWorksTitle">How Equipment Sharing Works</h2>
+        <p class="section-subtitle" data-i18n="howItWorksSubtitle">Simple, transparent, and direct between local farmers</p>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <h3 data-i18n="step1Title">1. Search Across Villages</h3>
+            <p data-i18n="step1Desc">Browse available tractors, rotavators, and sprayers in your village or neighboring villages.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <h3 data-i18n="step2Title">2. Request Rental Dates</h3>
+            <p data-i18n="step2Desc">Pick your start and end dates. Overlap conflict checking ensures machines are never double-booked.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <h3 data-i18n="step3Title">3. Direct Coordination</h3>
+            <p data-i18n="step3Desc">Once the owner accepts your request, direct contact details are shared to coordinate the farm work.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Machinery from Database -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1rem;">
+          <div>
+            <h2 class="section-title">Available Machinery in Neighboring Villages</h2>
+            <p class="section-subtitle" style="margin-bottom:0;">Real listings available for rent right now</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="app.navigate('find')">View All</button>
+        </div>
+        <div id="homeFeaturedGrid" class="equipment-grid">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: FIND EQUIPMENT (CROSS-VILLAGE SEARCH) -->
+    <section id="view-find" class="view">
+      <div style="margin-bottom: 1.5rem;">
+        <h1 class="section-title" data-i18n="findEquipNav">Find Equipment</h1>
+        <p class="section-subtitle">Discover agricultural machinery listed by farmers across villages</p>
+      </div>
+
+      <!-- Search & Cross-Village Filters Form -->
+      <div class="search-box-card">
+        <div class="search-filters-grid">
+          <div>
+            <label class="form-label" data-i18n="searchTitle">Keyword</label>
+            <input type="text" id="findSearchKeyword" class="form-control" placeholder="Search by name, model..." data-i18n="searchPlaceholder">
+          </div>
+          <div>
+            <label class="form-label">Category</label>
+            <select id="findFilterCategory" class="form-control">
+              <option value="all" data-i18n="categoryAll">All Categories</option>
+              <option value="Tractor">Tractor</option>
+              <option value="Rotavator">Rotavator</option>
+              <option value="Harvester">Harvester</option>
+              <option value="Power Weeder">Power Weeder / Tiller</option>
+              <option value="Sprayer">Sprayer</option>
+              <option value="Seed Drill">Seed Drill</option>
+              <option value="Thresher">Thresher</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label" data-i18n="villageFilter">Village</label>
+            <input type="text" id="findFilterVillage" class="form-control" placeholder="e.g. Harohalli, Bidadi...">
+          </div>
+          <div>
+            <label class="form-label" data-i18n="districtFilter">District</label>
+            <input type="text" id="findFilterDistrict" class="form-control" placeholder="e.g. Ramanagara">
+          </div>
+          <div>
+            <label class="form-label">Max Rate (₹)</label>
+            <input type="number" id="findFilterMaxPrice" class="form-control" placeholder="e.g. 2000" min="0">
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.75rem; margin-top: 1rem; justify-content: flex-end;">
+          <button class="btn btn-secondary btn-sm" onclick="app.resetFindFilters()" data-i18n="resetBtn">Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="app.applyFindFilters()" data-i18n="filterBtn">Apply Filters</button>
+        </div>
+      </div>
+
+      <!-- Results Grid -->
+      <div id="findResultsGrid" class="equipment-grid">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW: LIST EQUIPMENT (OWNER ADDS MACHINERY) -->
+    <section id="view-list" class="view">
+      <div style="max-width: 720px; margin: 0 auto;">
+        <h1 class="section-title" data-i18n="listEquipNav">List Your Farm Equipment</h1>
+        <p class="section-subtitle">Make your idle machinery earn for you by helping farmers in nearby villages.</p>
+
+        <div class="search-box-card">
+          <form id="createEquipmentForm" onsubmit="app.handleCreateEquipment(event)">
+            <div class="form-group">
+              <label class="form-label">Equipment Brand & Model *</label>
+              <input type="text" id="newEqName" class="form-control" placeholder="e.g. Mahindra 575 DI (45 HP) Tractor" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label">Category *</label>
+                <select id="newEqCategory" class="form-control" required>
+                  <option value="Tractor">Tractor</option>
+                  <option value="Rotavator">Rotavator</option>
+                  <option value="Harvester">Harvester</option>
+                  <option value="Power Weeder">Power Weeder / Tiller</option>
+                  <option value="Sprayer">Sprayer</option>
+                  <option value="Seed Drill">Seed Drill</option>
+                  <option value="Thresher">Thresher</option>
+                  <option value="Other">Other Agricultural Machinery</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Pricing Unit *</label>
+                <select id="newEqPricingUnit" class="form-control" required>
+                  <option value="per hour">per hour (ಗಂಟೆಗೆ)</option>
+                  <option value="per acre">per acre (ಎಕರೆಗೆ)</option>
+                  <option value="per day">per day (ದಿನಕ್ಕೆ)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Rental Price (in ₹) *</label>
+              <input type="number" id="newEqPrice" class="form-control" placeholder="e.g. 850" min="1" step="any" required>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label">Base Village *</label>
+                <input type="text" id="newEqVillage" class="form-control" placeholder="Village where machinery is kept" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">District *</label>
+                <input type="text" id="newEqDistrict" class="form-control" placeholder="e.g. Ramanagara" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Service Area / Operating Radius *</label>
+              <input type="text" id="newEqServiceArea" class="form-control" placeholder="e.g. Within 15 km or neighboring villages (Harohalli, Bidadi)" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                <input type="checkbox" id="newEqOperator" style="width: 18px; height: 18px;">
+                <span>Operator / Driver included with equipment</span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Fuel Responsibility *</label>
+              <input type="text" id="newEqFuel" class="form-control" value="Farmer provides fuel" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Transportation & Delivery Terms *</label>
+              <input type="text" id="newEqTransport" class="form-control" value="Pickup by renter or delivery for small transit fee" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description & Machine Condition</label>
+              <textarea id="newEqDesc" class="form-control" rows="3" placeholder="Condition, year, implements attached, soil suitability..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Photograph (Optional)</label>
+              <input type="file" id="newEqImageFile" class="form-control" accept="image/png,image/jpeg,image/gif,image/webp" onchange="app.previewEquipmentImage(event)">
+              <span class="form-text">Upload a photo of your machinery (JPG, PNG, GIF or WebP, up to 5 MB). Leave empty to use the default picture.</span>
+              <img id="newEqImagePreview" alt="Equipment photo preview" style="display: none; max-width: 220px; margin-top: 0.5rem; border-radius: 0.5rem;">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem;">
+              Publish Equipment Listing
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: FARMER DASHBOARD -->
+    <section id="view-dashboard" class="view">
+      <div style="margin-bottom: 1.25rem;">
+        <h1 class="section-title" data-i18n="dashboardTitle">Farmer Dashboard</h1>
+        <p class="section-subtitle">Manage your listings, rental requests, and bookings in one place.</p>
+      </div>
+
+      <!-- Quick Summary Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background-color: var(--primary-100); color: var(--primary-800);">🚜</div>
+          <div>
+            <div id="statListings" class="stat-val">0</div>
+            <div class="stat-lbl" data-i18n="tabMyListings">My Listings</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background-color: var(--accent-light); color: var(--accent-amber);">📨</div>
+          <div>
+            <div id="statRequestsSent" class="stat-val">0</div>
+            <div class="stat-lbl" data-i18n="tabMyRequests">Requests Sent</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background-color: #e0f2f1; color: #00796b;">📥</div>
+          <div>
+            <div id="statRequestsReceived" class="stat-val">0</div>
+            <div class="stat-lbl" data-i18n="tabRequestsReceived">Requests Received</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background-color: var(--status-completed-bg); color: var(--status-completed);">🤝</div>
+          <div>
+            <div id="statBookings" class="stat-val">0</div>
+            <div class="stat-lbl" data-i18n="tabBookings">Bookings</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Navigation Tabs -->
+      <div style="display: flex; gap: 0.5rem; border-bottom: 2px solid var(--neutral-200); margin-bottom: 1.25rem; overflow-x: auto; padding-bottom: 0.25rem;">
+        <button class="btn btn-sm btn-secondary dash-tab active" onclick="app.switchDashTab('my-listings')" id="tabBtn-my-listings" data-i18n="tabMyListings">My Listings</button>
+        <button class="btn btn-sm btn-secondary dash-tab" onclick="app.switchDashTab('my-requests')" id="tabBtn-my-requests" data-i18n="tabMyRequests">Requests Sent</button>
+        <button class="btn btn-sm btn-secondary dash-tab" onclick="app.switchDashTab('requests-received')" id="tabBtn-requests-received" data-i18n="tabRequestsReceived">Requests Received</button>
+        <button class="btn btn-sm btn-secondary dash-tab" onclick="app.switchDashTab('my-bookings')" id="tabBtn-my-bookings" data-i18n="tabBookings">Confirmed Bookings</button>
+        <button class="btn btn-sm btn-secondary dash-tab" onclick="app.switchDashTab('profile')" id="tabBtn-profile" data-i18n="tabProfile">Profile</button>
+      </div>
+
+      <!-- TAB 1: My Listings -->
+      <div id="dashTab-my-listings" class="dash-tab-pane">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h2 style="font-size: 1.2rem; font-weight: 700;">Equipment You Own</h2>
+          <button class="btn btn-primary btn-sm" onclick="app.navigate('list')">+ List Another Machine</button>
+        </div>
+        <div id="myListingsContainer"></div>
+      </div>
+
+      <!-- TAB 2: My Rental Requests (Requests Sent) -->
+      <div id="dashTab-my-requests" class="dash-tab-pane" style="display: none;">
+        <h2 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem;">Rental Requests You Submitted</h2>
+        <div id="myRequestsContainer"></div>
+      </div>
+
+      <!-- TAB 3: Requests Received (For My Equipment) -->
+      <div id="dashTab-requests-received" class="dash-tab-pane" style="display: none;">
+        <h2 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem;">Requests for Your Machinery</h2>
+        <div id="requestsReceivedContainer"></div>
+      </div>
+
+      <!-- TAB 4: Confirmed Bookings -->
+      <div id="dashTab-my-bookings" class="dash-tab-pane" style="display: none;">
+        <h2 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem;">Confirmed Equipment Bookings</h2>
+        <div style="margin-bottom: 2rem;">
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary-800); margin-bottom: 0.5rem;">Equipment I Am Renting (From Other Farmers)</h3>
+          <div id="bookingsRentingContainer"></div>
+        </div>
+        <div>
+          <h3 style="font-size: 1.05rem; font-weight: 700; color: var(--primary-800); margin-bottom: 0.5rem;">Equipment I Am Providing (My Machinery)</h3>
+          <div id="bookingsProvidingContainer"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: Profile -->
+      <div id="dashTab-profile" class="dash-tab-pane" style="display: none; max-width: 540px;">
+        <h2 style="font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem;">Farmer Profile</h2>
+        <div class="search-box-card">
+          <form id="profileForm" onsubmit="app.handleUpdateProfile(event)">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="profName" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Registered Mobile Number (Fixed)</label>
+              <input type="text" id="profPhone" class="form-control" disabled style="background-color: var(--neutral-100);">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label">Village</label>
+                <input type="text" id="profVillage" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">District</label>
+                <input type="text" id="profDistrict" class="form-control" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preferred Interface Language</label>
+              <select id="profLang" class="form-control">
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Save Profile Changes</button>
+            <button type="button" class="btn btn-secondary btn-block" onclick="app.handleLogout()" style="margin-top: 0.75rem;">
+              🚪 Sign Out / Switch Account
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="bottom-nav-item active" onclick="app.navigate('home')" id="bnav-home">
+      <span class="icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="bottom-nav-item" onclick="app.navigate('find')" id="bnav-find">
+      <span class="icon">🔍</span>
+      <span data-i18n="findEquipNav">Find</span>
+    </button>
+    <button class="bottom-nav-item" onclick="app.navigate('list')" id="bnav-list">
+      <span class="icon">➕</span>
+      <span data-i18n="listEquipNav">List</span>
+    </button>
+    <button class="bottom-nav-item" onclick="app.navigate('dashboard', 'my-bookings')" id="bnav-bookings">
+      <span class="icon">📅</span>
+      <span>Bookings</span>
+    </button>
+    <button class="bottom-nav-item" onclick="app.navigate('dashboard')" id="bnav-dash">
+      <span class="icon">👤</span>
+      <span>Account</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: Equipment Details & Rental Request -->
+  <div id="detailModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalEqTitle" class="modal-title">Equipment Details</h2>
+        <button class="modal-close-btn" onclick="app.closeModal('detailModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalEqImageContainer" style="height: 200px; border-radius: var(--radius-md); overflow: hidden; margin-bottom: 1rem; background-color: var(--neutral-100);">
+          <img id="modalEqImage" src="" alt="Equipment" style="width: 100%; height: 100%; object-fit: cover;">
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
+          <div id="modalEqRate" class="equipment-rate" style="font-size: 1.4rem;"></div>
+          <span id="modalEqOperatorBadge" class="status-pill status-accepted"></span>
+        </div>
+
+        <table class="detail-table">
+          <tr>
+            <td>Category</td>
+            <td id="modalEqCategory"></td>
+          </tr>
+          <tr>
+            <td>Base Village</td>
+            <td id="modalEqVillage"></td>
+          </tr>
+          <tr>
+            <td>District</td>
+            <td id="modalEqDistrict"></td>
+          </tr>
+          <tr>
+            <td>Owner</td>
+            <td id="modalEqOwner"></td>
+          </tr>
+          <tr>
+            <td>Service Area</td>
+            <td id="modalEqServiceArea"></td>
+          </tr>
+          <tr>
+            <td>Fuel Terms</td>
+            <td id="modalEqFuel"></td>
+          </tr>
+          <tr>
+            <td>Transportation</td>
+            <td id="modalEqTransport"></td>
+          </tr>
+        </table>
+
+        <div style="margin: 1rem 0;">
+          <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.25rem;">Description</h4>
+          <p id="modalEqDescription" style="font-size: 0.9rem; color: var(--neutral-700); line-height: 1.5;"></p>
+        </div>
+
+        <!-- Rental Booking Section -->
+        <div id="rentalRequestSection" style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 2px solid var(--neutral-200);">
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--primary-900); margin-bottom: 0.75rem;">
+            Request to Rent This Machinery
+          </h3>
+          <!-- Booked Schedule Notice -->
+          <div id="modalBookedSlotsContainer" style="display: none; background-color: var(--status-rejected-bg); border: 1px solid #ffcdd2; padding: 0.85rem; border-radius: var(--radius-md); margin-bottom: 1rem;">
+            <div style="font-weight: 700; color: var(--status-rejected); margin-bottom: 0.35rem; font-size: 0.9rem;">
+              🚫 Already Booked & Unavailable Time Slots:
+            </div>
+            <ul id="modalBookedSlotsList" style="margin-left: 1.25rem; font-size: 0.85rem; color: #b71c1c;"></ul>
+            <div style="font-size: 0.75rem; color: #c62828; margin-top: 0.35rem;">
+              Please select dates and times outside these confirmed bookings.
+            </div>
+          </div>
+
+          <form id="rentalRequestForm" onsubmit="app.handleRentalSubmit(event)">
+
+            <input type="hidden" id="reqEquipmentId">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label class="form-label">Rental Start Date & Time *</label>
+                <input type="datetime-local" id="reqStartDate" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Rental End Date & Time *</label>
+                <input type="datetime-local" id="reqEndDate" class="form-control" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Farm Location Where Equipment is Needed *</label>
+              <input type="text" id="reqLocation" class="form-control" placeholder="Village name, survey number, or landmark" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Work Details / Message for Owner (Optional)</label>
+              <textarea id="reqMessage" class="form-control" rows="2" placeholder="e.g. Need for 4 acres of plowing for ragi sowing."></textarea>
+            </div>
+
+            <div id="ownEquipmentNotice" style="display: none; background-color: var(--neutral-100); padding: 0.75rem; border-radius: var(--radius-md); font-size: 0.9rem; color: var(--neutral-700); margin-bottom: 1rem;">
+              ℹ️ You are the owner of this equipment. You cannot rent your own machinery.
+            </div>
+
+            <button type="submit" id="btnSubmitRental" class="btn btn-primary btn-block">
+              Submit Rental Request
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit Equipment -->
+  <div id="editEquipmentModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">Edit Equipment Listing</h2>
+        <button class="modal-close-btn" onclick="app.closeModal('editEquipmentModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="editEquipmentForm" onsubmit="app.handleUpdateEquipment(event)">
+          <input type="hidden" id="editEqId">
+          <div class="form-group">
+            <label class="form-label">Equipment Name</label>
+            <input type="text" id="editEqName" class="form-control" required>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group">
+              <label class="form-label">Rental Rate (₹)</label>
+              <input type="number" id="editEqPrice" class="form-control" required min="1" step="any">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pricing Unit</label>
+              <select id="editEqUnit" class="form-control">
+                <option value="per hour">per hour</option>
+                <option value="per acre">per acre</option>
+                <option value="per day">per day</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Service Area</label>
+            <input type="text" id="editEqServiceArea" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea id="editEqDesc" class="form-control" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+              <input type="checkbox" id="editEqActive" style="width: 18px; height: 18px;">
+              <span>Listing is Active and available for discovery</span>
+            </label>
+          </div>
+          <div class="modal-footer" style="padding: 1rem 0 0 0; background: none; border: none;">
+            <button type="button" class="btn btn-secondary" onclick="app.closeModal('editEquipmentModal')">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Authentication (Login & Register) -->
+  <div id="authModal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 440px;">
+      <div class="modal-header">
+        <h2 id="authModalTitle" class="modal-title">Sign In</h2>
+        <button class="modal-close-btn" onclick="app.closeModal('authModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Auth Tabs: Login vs Register -->
+        <div style="display: flex; border-bottom: 2px solid var(--neutral-200); margin-bottom: 1.25rem;">
+          <button id="authTabLogin" class="btn btn-sm" style="flex: 1; border-radius: 0; border: none; font-weight: 700; border-bottom: 2px solid var(--primary-700); margin-bottom: -2px;" onclick="app.switchAuthMode('login')">
+            Sign In
+          </button>
+          <button id="authTabRegister" class="btn btn-sm" style="flex: 1; border-radius: 0; border: none; font-weight: 500; color: var(--neutral-600);" onclick="app.switchAuthMode('register')">
+            Register Account
+          </button>
+        </div>
+
+        <!-- Form: Login -->
+        <form id="loginForm" onsubmit="app.handleLogin(event)">
+          <div id="loginError" style="display: none; background-color: var(--status-rejected-bg); color: var(--status-rejected); padding: 0.6rem 0.75rem; border-radius: var(--radius-md); font-size: 0.85rem; margin-bottom: 0.75rem;"></div>
+
+          <div class="form-group">
+            <label class="form-label">Mobile Number</label>
+            <input type="tel" id="loginPhone" class="form-control" placeholder="e.g. 9845012345" required>
+            <span class="form-text">Enter your 10-digit registered mobile number</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+          </div>
+          <button type="submit" id="btnLoginSubmit" class="btn btn-primary btn-block" style="margin-top: 1rem;">
+            Sign In
+          </button>
+
+          <!-- Demo account helper -->
+          <div style="margin-top: 1.25rem; padding: 0.75rem; background-color: var(--primary-50); border: 1px solid var(--primary-100); border-radius: var(--radius-md); font-size: 0.8rem; color: var(--primary-900);">
+            <div style="font-weight: 700; margin-bottom: 0.5rem;">Quick 1-Click Sign In with Demo Farmers:</div>
+            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm btn-secondary" onclick="selectDemoFarmer('9845012345', 'farmer123')" style="font-size:0.75rem; padding: 0.35rem 0.55rem; cursor: pointer;">
+                🚜 Basavaraju (Harohalli)
+              </button>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="selectDemoFarmer('9845023456', 'farmer123')" style="font-size:0.75rem; padding: 0.35rem 0.55rem; cursor: pointer;">
+                🌾 Ningappa (Bidadi)
+              </button>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="selectDemoFarmer('9845034567', 'farmer123')" style="font-size:0.75rem; padding: 0.35rem 0.55rem; cursor: pointer;">
+                🚜 Shankarappa (Kanakapura)
+              </button>
+              <button type="button" class="btn btn-sm btn-secondary" onclick="selectDemoFarmer('9845045678', 'farmer123')" style="font-size:0.75rem; padding: 0.35rem 0.55rem; cursor: pointer;">
+                🌾 Mahadevamma (Magadi)
+              </button>
+            </div>
+            <div style="margin-top: 0.5rem; color: var(--neutral-600); font-size: 0.75rem;">
+              Password for all accounts: <code>farmer123</code>
+            </div>
+          </div>
+        </form>
+
+        <!-- Form: Register -->
+        <form id="registerForm" onsubmit="app.handleRegister(event)" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" id="regName" class="form-control" placeholder="e.g. Ningappa Patil" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile Number *</label>
+            <input type="tel" id="regPhone" class="form-control" placeholder="10-digit mobile number" required minlength="10">
+            <span class="form-text">Mobile verification via SMS is not enabled in this local MVP.</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group">
+              <label class="form-label">Village *</label>
+              <input type="text" id="regVillage" class="form-control" placeholder="e.g. Bidadi" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">District *</label>
+              <input type="text" id="regDistrict" class="form-control" placeholder="e.g. Ramanagara" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Create Password *</label>
+            <input type="password" id="regPassword" class="form-control" placeholder="Minimum 6 characters" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password *</label>
+            <input type="password" id="regConfirmPassword" class="form-control" placeholder="Re-enter password" required minlength="6">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1rem;">
+            Create Farmer Account
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Build/session stamp (set by app.js): shows which code this tab is running -->
+  <div id="buildStamp" style="position: fixed; right: 0.5rem; bottom: 0.5rem; z-index: 9999; font-size: 0.65rem; color: var(--neutral-600, #666); background: rgba(255,255,255,0.75); padding: 0.15rem 0.4rem; border-radius: 0.35rem; pointer-events: none;">build …</div>
+
+  <!-- Helper Script for Demo Farmer Quick Selection -->
+  <script>
+    function selectDemoFarmer(phone, password) {
+      password = password || "farmer123";
+      var p = document.getElementById("loginPhone");
+      var w = document.getElementById("loginPassword");
+      if (p) p.value = phone;
+      if (w) w.value = password;
+
+      if (window.app && typeof window.app.selectDemoUser === "function") {
+        window.app.selectDemoUser(phone, password);
+      } else if (window.app && typeof window.app.quickSwitch === "function") {
+        window.app.quickSwitch(phone, password);
+      } else {
+        var form = document.getElementById("loginForm");
+        if (form) {
+          if (typeof form.requestSubmit === "function") {
+            form.requestSubmit();
+          } else {
+            form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Scripts with cache busting query param -->
+  <script src="/static/js/i18n.js?v=20261211_08"></script>
+  <script src="/static/js/api.js?v=20261211_08"></script>
+  <script src="/static/js/app.js?v=20261211_08"></script>
+</body>
+</html>
